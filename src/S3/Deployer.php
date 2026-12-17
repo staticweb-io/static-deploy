@@ -316,9 +316,7 @@ class Deployer {
             return;
         }
 
-        $bucket = S3Options::getValue( 'bucketName' );
-        $prefix = self::s3Prefix();
-        $target = $bucket . '/' . $prefix;
+        $target = S3Options::getValue( 'bucketName' ) . '/' . self::s3Prefix();
         $cooldown_hours = intval( S3Options::getValue( 'deleteStaleObjectsCooldown' ) );
         $last_run = get_option( self::STALE_OBJECTS_LAST_RUN_OPTION );
         if ( $cooldown_hours > 0
@@ -331,14 +329,38 @@ class Deployer {
             );
             return;
         }
-        $started_at = time();
 
-        $current_keys = $this->current_keys;
+        $this->deleteObjectsNotInSite( $mode, $this->siteKeys() );
+    }
+
+    /**
+     * Returns the keys of objects that are part of the site: the keys
+     * passed to uploadFilesIter and the keys of the crawled files.
+     *
+     * @return array<string, true>
+     */
+    private function siteKeys(): array {
+        $site_keys = $this->current_keys;
         foreach ( CrawledFiles::getPathsIter() as $path_info ) {
             if ( $path_info->status !== 404 ) {
-                $current_keys[ self::s3Key( self::cacheKey( $path_info->path ) ) ] = true;
+                $site_keys[ self::s3Key( self::cacheKey( $path_info->path ) ) ] = true;
             }
         }
+        return $site_keys;
+    }
+
+    /**
+     * Delete objects under the bucket prefix that are not part of
+     * the site, and record when it ran for the cooldown.
+     *
+     * @param string $mode "all" or "except-ignored"
+     * @param array<string, true> $site_keys
+     */
+    private function deleteObjectsNotInSite( string $mode, array $site_keys ): void {
+        $bucket = S3Options::getValue( 'bucketName' );
+        $prefix = self::s3Prefix();
+        $target = $bucket . '/' . $prefix;
+        $started_at = time();
 
         $filtering = $mode === 'except-ignored' ? new FileFiltering() : null;
         $pages = $this->s3_client->getPaginator(
@@ -353,7 +375,7 @@ class Deployer {
         foreach ( $pages as $page ) {
             foreach ( $page['Contents'] ?? [] as $object ) {
                 $key = $object['Key'];
-                if ( isset( $current_keys[ $key ] ) ) {
+                if ( isset( $site_keys[ $key ] ) ) {
                     continue;
                 }
                 $path = '/' . substr( (string) $key, strlen( $prefix ) );
