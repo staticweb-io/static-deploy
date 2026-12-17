@@ -10,6 +10,9 @@
 - Fix redirects to the site's URL without a trailing slash, such as
   Yoast SEO's redirect of disabled author archives, not being deployed.
   They failed with "Failed to hash file" and are now redirects to `/`.
+- Fix "Attempt to read property "query_var" on null" warnings while
+  detecting posts whose post type is no longer registered, such as
+  Jetpack's `jp_sitemap` after removing Jetpack.
 
 ## 9.11.0 (2026-12-17)
 

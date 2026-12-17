@@ -51,6 +51,30 @@ final class DetectTest extends TestCase {
     }
 
     /**
+     * Posts whose post type a removed plugin registered, such as
+     * Jetpack's sitemaps, have no permalink to detect, and mustn't
+     * make WordPress warn
+     */
+    public function testSkipsUnregisteredPostTypes(): void {
+        $post_id = (string) $this->wpCli(
+            [
+                'post',
+                'create',
+                '--porcelain',
+                '--post_status=publish',
+                '--post_title=Removed Type',
+                '--post_type=sd_removed_type',
+            ]
+        )['final_line'];
+
+        try {
+            $this->pluginCli( [ 'detect' ], [ '/query_var/' => 0 ] );
+        } finally {
+            $this->wpCli( [ 'post', 'delete', $post_id, '--force' ] );
+        }
+    }
+
+    /**
      * Test that the detected files list contains expected URL
      */
     public function testList(): void {
