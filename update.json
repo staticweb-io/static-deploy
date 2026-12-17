@@ -1,9 +1,9 @@
 {
-  "download_url": "https://github.com/staticweb-io/static-deploy/releases/download/v9.10.0/plugin.zip",
-  "last_updated": "2026-11-05 23:09:46 -0600",
+  "download_url": "https://github.com/staticweb-io/static-deploy/releases/download/v9.11.0/plugin.zip",
+  "last_updated": "2026-12-17 11:07:01 -0600",
   "name": "StaticWeb Deploy",
   "requires": "6.4",
   "requires_php": "8.2",
   "tested": "7.2",
-  "version": "9.10.0"
+  "version": "9.11.0"
 }
