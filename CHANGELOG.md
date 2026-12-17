@@ -14,6 +14,8 @@
   detecting posts whose post type is no longer registered, such as
   Jetpack's `jp_sitemap` after removing Jetpack.
 - Fix uninstalling leaving the add-ons table behind.
+- Fix "Table 'wp_static_deploy_addons' doesn't exist" database errors
+  when activating the plugin on a site for the first time.
 
 ## 9.11.0 (2026-12-17)
 

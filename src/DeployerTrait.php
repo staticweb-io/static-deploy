@@ -22,6 +22,13 @@ trait DeployerTrait {
             2
         );
 
+        // On a normal request, init runs after the plugin's tables exist.
+        // On activation it has already run, and activation registers
+        // the add-on after creating the tables.
+        add_action( 'init', self::registerAddon( ... ) );
+    }
+
+    public static function registerAddon(): void {
         $data = self::getDeployerData();
 
         do_action(

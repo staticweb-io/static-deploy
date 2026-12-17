@@ -128,6 +128,8 @@ class Controller {
         DeployCache::createTable();
         JobQueue::createTable();
         Addons::createTable();
+        Local\LocalDeployer::registerAddon();
+        S3\Deployer::registerAddon();
         Local\LocalOptions::activateForSingleSite();
         S3\S3Options::activateForSingleSite();
     }
