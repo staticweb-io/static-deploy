@@ -15,6 +15,9 @@
   saves through the REST API, such as from Divi and the block editor,
   and scheduled posts published by WP-Cron.
 - Fix WP-Cron failing to spawn when basic auth credentials are set.
+- Fix WP-Cron not processing queued jobs.
+- Fix vendor cache files, such as Divi's et-cache, being detected with
+  the site URL in their path.
 
 ## 9.10.0 (2026-11-05)
 
