@@ -7,6 +7,9 @@
 - Fix detection crashing with "Not an absolute path reference" when the
   plugins or wp-includes URL has a different scheme or host than the
   home URL, such as when siteurl uses https and home uses http.
+- Fix redirects to the site's URL without a trailing slash, such as
+  Yoast SEO's redirect of disabled author archives, not being deployed.
+  They failed with "Failed to hash file" and are now redirects to `/`.
 
 ## 9.11.0 (2026-12-17)
 

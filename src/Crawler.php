@@ -172,6 +172,11 @@ class Crawler {
                 if ( in_array( $status, STATIC_DEPLOY_REDIRECT_CODES, true ) ) {
                     $location = $response->getHeaderLine( 'Location' );
                     $redirect_to = str_replace( $site_urls, '', $location );
+                    // The site's own URL without a trailing slash, as
+                    // home_url() gives
+                    if ( $redirect_to === '' && $location !== '' ) {
+                        $redirect_to = '/';
+                    }
                     $path_info = new PathInfo(
                         $detected->path,
                         redirect_to: $redirect_to,
