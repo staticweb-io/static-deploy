@@ -26,46 +26,93 @@ if [[ -z "$wordpress_packages" ]]; then
   echo "No wordpress_* packages found."
   exit 1
 fi
-tested_pkg=""
-for pkg in $wordpress_packages; do
-  pkg_version="${pkg#wordpress_}"
-  pkg_version="${pkg_version//_/.}"
-  pkg_version="${pkg_version%.*}"
 
+# Major.minor version of a wordpress_* package, which is all that Tested up to records
+pkg_minor() {
+  local version="${1#wordpress_}"
+  version="${version//_/.}"
+  echo "${version%.*}"
+}
+
+# Test down to the declared minimum, newest first
+selected_packages=()
+for pkg in $wordpress_packages; do
+  selected_packages+=("$pkg")
+  if [[ "$(pkg_minor "$pkg")" == "$requires" ]]; then
+    break
+  fi
+done
+
+# Ask the locked flake because that's the prerelease that nix flake check tests
+locked_rev=$(nix flake metadata ./dev --json 2>/dev/null | jq -r '.locks.nodes["wordpress-flake"].locked.rev')
+prerelease_version=$(nix eval "$FLAKE_REF/$locked_rev#prerelease.version" --raw 2>/dev/null || echo "")
+
+# Only test the prerelease if it's newer than the newest release
+newest_release_minor=$(pkg_minor "${selected_packages[0]}")
+test_prerelease=false
+if [[ "$prerelease_version" =~ ^[0-9]+\.[0-9]+ ]]; then
+  prerelease_minor="${BASH_REMATCH[0]}"
+  newest_minor=$(printf '%s\n' "$newest_release_minor" "$prerelease_minor" | sort -V | tail -n 1)
+  if [[ "$prerelease_minor" != "$newest_release_minor" && "$prerelease_minor" == "$newest_minor" ]]; then
+    test_prerelease=true
+  fi
+fi
+
+# Run all checks in parallel. Each runs in its own Nix sandbox,
+# so their services don't conflict.
+log_dir=$(mktemp -d)
+declare -A check_pids
+cleanup() {
+  for pid in "${check_pids[@]}"; do
+    kill "$pid" 2>/dev/null || true
+  done
+  rm -rf "$log_dir"
+}
+trap cleanup EXIT
+
+start_check() {
+  WORDPRESS_PACKAGE="$1" nix flake check --impure ./dev </dev/null >"$log_dir/$1.log" 2>&1 &
+  check_pids[$1]=$!
+}
+
+# Print a check's output, following it until the check exits,
+# and return the check's exit status
+show_check() {
+  local pid="${check_pids[$1]}"
+  tail -n +1 -f --pid="$pid" "$log_dir/$1.log"
+  wait "$pid"
+}
+
+check_count=${#selected_packages[@]}
+for pkg in "${selected_packages[@]}"; do
+  start_check "$pkg"
+done
+if [[ "$test_prerelease" == true ]]; then
+  start_check prerelease
+  check_count=$((check_count + 1))
+fi
+echo "Started $check_count checks in parallel. Showing their output in order."
+
+tested_pkg=""
+for pkg in "${selected_packages[@]}"; do
   echo -e "\n➡️  Running check for WORDPRESS_PACKAGE=$pkg"
-  if WORDPRESS_PACKAGE="$pkg" nix flake check --impure ./dev; then
+  if show_check "$pkg"; then
     [[ -z "$tested_pkg" ]] && tested_pkg="$pkg"
   else
     echo "❌ Check failed for $pkg"
     break
   fi
-
-  # Stop once we've tested down to the declared minimum
-  if [[ "$pkg_version" == "$requires" ]]; then
-    break
-  fi
 done
 
 if [[ -n "$tested_pkg" ]]; then
-  tested="${tested_pkg#wordpress_}"
-  tested="${tested//_/.}"
-  tested="${tested%.*}"
+  tested=$(pkg_minor "$tested_pkg")
 
-  # Ask the locked flake because that's the prerelease that nix flake check tests
-  locked_rev=$(nix flake metadata ./dev --json 2>/dev/null | jq -r '.locks.nodes["wordpress-flake"].locked.rev')
-  prerelease_version=$(nix eval "$FLAKE_REF/$locked_rev#prerelease.version" --raw 2>/dev/null || echo "")
-
-  # Compare major.minor because that's all that Tested up to records
-  if [[ "$prerelease_version" =~ ^[0-9]+\.[0-9]+ ]]; then
-    prerelease_minor="${BASH_REMATCH[0]}"
-    newest_minor=$(printf '%s\n' "$tested" "$prerelease_minor" | sort -V | tail -n 1)
-    if [[ "$prerelease_minor" != "$tested" && "$prerelease_minor" == "$newest_minor" ]]; then
-      echo -e "\n➡️  Running check for WordPress prerelease $prerelease_version"
-      if WORDPRESS_PACKAGE=prerelease nix flake check --impure ./dev; then
-        tested="$prerelease_minor"
-      else
-        echo "❌ Check failed for WordPress prerelease $prerelease_version"
-      fi
+  if [[ "$test_prerelease" == true ]]; then
+    echo -e "\n➡️  Running check for WordPress prerelease $prerelease_version"
+    if show_check prerelease; then
+      tested="$prerelease_minor"
+    else
+      echo "❌ Check failed for WordPress prerelease $prerelease_version"
     fi
   fi
 
