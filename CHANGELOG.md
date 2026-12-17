@@ -13,6 +13,7 @@
 - Fix "Attempt to read property "query_var" on null" warnings while
   detecting posts whose post type is no longer registered, such as
   Jetpack's `jp_sitemap` after removing Jetpack.
+- Fix uninstalling leaving the add-ons table behind.
 
 ## 9.11.0 (2026-12-17)
 

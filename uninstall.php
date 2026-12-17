@@ -11,6 +11,7 @@ global $wpdb;
 // can't call code in any of our other files.
 
 $static_deploy_table_slugs = [
+    'addons',
     'crawled_files',
     'deploy_cache', // An older version of deployed_files
     'deployed_files',

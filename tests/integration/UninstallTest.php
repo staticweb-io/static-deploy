@@ -19,8 +19,23 @@ final class UninstallTest extends TestCase {
                 '--skip-delete',
             ]
         );
-        // Reactivate so that when running tests against the dev server,
-        // I don't have to manually activate it again.
-        $this->wpCli( [ 'plugin', 'activate', 'staticweb-deploy' ] );
+
+        try {
+            $this->assertSame( [], $this->getPluginTables() );
+        } finally {
+            // Reactivate so that when running tests against the dev server,
+            // I don't have to manually activate it again.
+            $this->wpCli( [ 'plugin', 'activate', 'staticweb-deploy' ] );
+        }
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getPluginTables(): array {
+        $code = 'global $wpdb;'
+            . ' echo json_encode( $wpdb->get_col( $wpdb->prepare( "SHOW TABLES LIKE %s",'
+            . ' $wpdb->esc_like( $wpdb->prefix . "static_deploy_" ) . "%" ) ) );';
+        return json_decode( (string) $this->wpCli( [ 'eval', $code ] )['final_line'], true );
     }
 }
