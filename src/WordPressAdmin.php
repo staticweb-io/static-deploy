@@ -323,6 +323,9 @@ class WordPressAdmin {
             throw WsLog::ex( $msg );
         }
 
+        // processQueueAdminPost disconnects without waiting for a response
+        ignore_user_abort( true );
+
         Controller::processQueue();
     }
 }

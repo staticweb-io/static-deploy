@@ -16,6 +16,8 @@
   and scheduled posts published by WP-Cron.
 - Fix WP-Cron failing to spawn when basic auth credentials are set.
 - Fix WP-Cron not processing queued jobs.
+- Keep processing the job queue after the request that started it
+  disconnects, on servers where PHP would otherwise abort it.
 - Fix vendor cache files, such as Divi's et-cache, being detected with
   the site URL in their path.
 
