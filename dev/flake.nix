@@ -2,7 +2,10 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts = {
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+      url = "github:hercules-ci/flake-parts";
+    };
     systems.url = "github:nix-systems/default";
     process-compose-flake.url = "github:Platonic-Systems/process-compose-flake";
     services-flake.url = "github:juspay/services-flake";
@@ -10,7 +13,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:staticweb-io/wordpress-flake";
     };
-    static-deploy.url = ./..;
+    static-deploy = {
+      inputs.flake-utils.inputs.systems.follows = "systems";
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = ./..;
+    };
   };
   outputs =
     inputs:
