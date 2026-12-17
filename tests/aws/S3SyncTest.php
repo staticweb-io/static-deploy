@@ -285,4 +285,54 @@ final class S3SyncTest extends TestCase {
         $this->pluginCli( [ 'full-workflow' ] );
         $this->assertKeysPresent( [ $key ] );
     }
+
+    /**
+     * The command ignores the cooldown, since it is run on purpose.
+     */
+    public function testCommandDeletesStaleObjects(): void {
+        $this->setOptionValue( 's3_deleteStaleObjects', 'all' );
+        $this->setOptionValue( 's3_deleteStaleObjectsCooldown', '24' );
+        $this->pluginCli( [ 'full-workflow' ] );
+        $this->putObject( 'stray.html' );
+
+        $this->pluginCli( [ 'delete-stale-objects' ] );
+
+        $this->assertKeysAbsent( [ 'stray.html' ] );
+        $this->assertKeysPresent( [ 'index.html', 'robots.txt' ] );
+    }
+
+    public function testCommandModeOverridesOption(): void {
+        $this->pluginCli( [ 'full-workflow' ] );
+        $this->putObject( 'old/backup.sql' );
+        $this->putObject( 'stray.html' );
+
+        $this->pluginCli( [ 'delete-stale-objects', '--mode=except-ignored' ] );
+
+        $this->assertKeysAbsent( [ 'stray.html' ] );
+        $this->assertKeysPresent( [ 'index.html', 'old/backup.sql' ] );
+    }
+
+    public function testCommandRequiresModeWhenOptionIsOff(): void {
+        $this->pluginCli( [ 'full-workflow' ] );
+        $this->putObject( 'stray.html' );
+
+        $this->pluginCli( [ 'delete-stale-objects' ], expect_exit: 1 );
+
+        $this->assertKeysPresent( [ 'stray.html' ] );
+    }
+
+    /**
+     * Without a site to compare to, every object would look stale.
+     */
+    public function testCommandDeletesNothingWithoutSite(): void {
+        $this->setOptionValue( 's3_deleteStaleObjects', 'all' );
+        $this->pluginCli( [ 'full-workflow' ] );
+        $this->putObject( 'stray.html' );
+        $this->pluginCli( [ 'crawled-files', 'delete', '--force' ] );
+        $this->pluginCli( [ 'processed-site', 'delete', '--force' ] );
+
+        $this->pluginCli( [ 'delete-stale-objects' ], expect_exit: 1 );
+
+        $this->assertKeysPresent( [ 'index.html', 'stray.html' ] );
+    }
 }

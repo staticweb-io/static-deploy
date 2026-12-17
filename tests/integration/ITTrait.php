@@ -34,8 +34,11 @@ trait ITTrait {
     /**
      * @return array<string, int|string|list<string>|null>
      */
-    public function wpCli( array $args, array $expect_warnings = [] ): array
-    {
+    public function wpCli(
+        array $args,
+        array $expect_warnings = [],
+        int $expect_exit = 0,
+    ): array {
         $wordpress_dir = ITEnv::getWordPressDir();
         $cmd = implode(
             ' ',
@@ -61,7 +64,7 @@ trait ITTrait {
         }
 
         $this->assertSame(
-            0,
+            $expect_exit,
             $exit_code,
             "WP CLI command failed: {$cmd}\nOutput: " . implode( "\n", $output )
         );
@@ -73,8 +76,12 @@ trait ITTrait {
         ];
     }
 
-    public function pluginCli( array $args, array $expect_warnings = [] ): array {
-        return $this->wpCli( [ 'static-deploy', ...$args ], $expect_warnings );
+    public function pluginCli(
+        array $args,
+        array $expect_warnings = [],
+        int $expect_exit = 0,
+    ): array {
+        return $this->wpCli( [ 'static-deploy', ...$args ], $expect_warnings, $expect_exit );
     }
 
     public function getFileContents(

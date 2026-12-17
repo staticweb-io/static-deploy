@@ -12,6 +12,8 @@ use StaticDeploy\DeployCache;
 use StaticDeploy\DeployerTrait;
 use StaticDeploy\FileFiltering;
 use StaticDeploy\Options;
+use StaticDeploy\ProcessedSite;
+use StaticDeploy\StaticDeployException;
 use StaticDeploy\WsLog;
 
 class Deployer {
@@ -331,6 +333,49 @@ class Deployer {
         }
 
         $this->deleteObjectsNotInSite( $mode, $this->siteKeys() );
+    }
+
+    /**
+     * Delete objects under the bucket prefix that are not part of
+     * the site, without deploying and regardless of the cooldown.
+     * The site is the processed site and the crawled files.
+     *
+     * @param ?string $mode "all" or "except-ignored", or null to use
+     * the deleteStaleObjects option
+     * @throws StaticDeployException If the mode is "off" or the site
+     * has no files, since then every object would look stale
+     */
+    public function deleteStaleObjectsNow( ?string $mode = null ): void {
+        $mode ??= S3Options::getValue( 'deleteStaleObjects' );
+        if ( $mode !== 'all' && $mode !== 'except-ignored' ) {
+            throw WsLog::ex(
+                'Not deleting stale S3 objects because Delete Stale Objects is off.'
+            );
+        }
+
+        $processed_site_path = ProcessedSite::getPath();
+        if ( is_dir( $processed_site_path ) ) {
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator(
+                    $processed_site_path,
+                    \RecursiveDirectoryIterator::SKIP_DOTS
+                )
+            );
+            foreach ( $files as $filename => $file ) {
+                $path = str_replace( $processed_site_path, '', $filename );
+                $this->current_keys[ self::s3Key( self::cacheKey( $path ) ) ] = true;
+            }
+        }
+
+        $site_keys = $this->siteKeys();
+        if ( $site_keys === [] ) {
+            throw WsLog::ex(
+                'Not deleting stale S3 objects because the site has no' .
+                ' processed or crawled files.'
+            );
+        }
+
+        $this->deleteObjectsNotInSite( $mode, $site_keys );
     }
 
     /**

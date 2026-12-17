@@ -135,6 +135,54 @@ class CLI {
     }
 
     /**
+     * Deletes objects from the deployment target that are not part
+     * of the site, like Delete Stale Objects does after a full
+     * deployment. The site is the processed site and the crawled
+     * files. Ignores the Delete Stale Objects Cooldown.
+     *
+     * ## OPTIONS
+     *
+     * [--mode=<mode>]
+     * : "all" deletes every stale object. "except-ignored" keeps
+     *   objects whose paths match Paths to Ignore. Defaults to the
+     *   Delete Stale Objects option.
+     * ---
+     * options:
+     *   - all
+     *   - except-ignored
+     * ---
+     *
+     * @subcommand delete-stale-objects
+     */
+    public function delete_stale_objects(
+        array $args,
+        array $assoc_args
+    ): void {
+        $cfg = Args::parse( $args, $assoc_args, [], [ 'mode' => null ] );
+
+        Options::init();
+        $deployer = Addons::getDeployer();
+        if ( ! $deployer ) {
+            WP_CLI::error( 'No deployment add-ons are enabled.' );
+        }
+
+        $deployer_class = apply_filters(
+            Controller::getHookName( 'deployer_class' ),
+            '',
+            $deployer
+        );
+        if ( ! method_exists( $deployer_class, 'deleteStaleObjectsNow' ) ) {
+            WP_CLI::error( "The {$deployer} add-on can't delete stale objects." );
+        }
+
+        try {
+            ( new $deployer_class() )->deleteStaleObjectsNow( $cfg['mode'] );
+        } catch ( StaticDeployException $e ) {
+            WP_CLI::error( $e->getMessage() );
+        }
+    }
+
+    /**
      * Detects, crawls, processes and deploys files in a single pass.
      * This avoids writing files to disk and can be more efficient
      * than running the steps separately.

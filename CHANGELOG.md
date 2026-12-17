@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Add a `wp static-deploy delete-stale-objects` command to delete stale
+  S3 objects without deploying. It runs regardless of the cooldown setting. You can specify a `--mode`
+  option to override the value of the Delete Stale Objects option.
+
 ## 9.11.0 (2026-12-17)
 
 - Add a "Delete Stale Objects" option to the S3 add-on. After a full
