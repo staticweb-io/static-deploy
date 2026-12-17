@@ -34,7 +34,7 @@
   add these patterns:
   ```
   **-db.gz
-  **.bak2
+  **.bak
   **.daf
   **.jpa
   **.log
