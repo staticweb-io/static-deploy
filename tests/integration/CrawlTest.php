@@ -29,13 +29,34 @@ final class CrawlTest extends TestCase {
      * is a redirect to /
      */
     public function testRedirectToSiteURL(): void {
+        $this->assertSame( [ '/' ], $this->crawlAuthorRedirects( 'home_url()' ) );
+    }
+
+    /**
+     * A query string after the site's own URL, with no trailing
+     * slash, is a query string on /
+     */
+    public function testRedirectToSiteURLWithQuery(): void {
+        $this->assertSame(
+            [ '/?sd=1' ],
+            $this->crawlAuthorRedirects( 'home_url() . "?sd=1"' )
+        );
+    }
+
+    /**
+     * Crawl with a plugin that redirects author archives
+     *
+     * @param string $location_code PHP expression for the redirect location
+     * @return string[] Unique redirect_to values of the author archives
+     */
+    private function crawlAuthorRedirects( string $location_code ): array {
         $this->installStringPlugin(
             'sd-redirect-authors',
             '<?php
             /* Plugin Name: Redirect Authors */
             add_action( "template_redirect", function () {
                 if ( is_author() ) {
-                    wp_redirect( home_url(), 301 );
+                    wp_redirect( ' . $location_code . ', 301 );
                     exit;
                 }
             } );'
@@ -59,6 +80,6 @@ final class CrawlTest extends TestCase {
             'path',
         );
         $this->assertNotEmpty( $author_redirects );
-        $this->assertSame( [ '/' ], array_values( array_unique( $author_redirects ) ) );
+        return array_values( array_unique( $author_redirects ) );
     }
 }

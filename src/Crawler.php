@@ -173,9 +173,9 @@ class Crawler {
                     $location = $response->getHeaderLine( 'Location' );
                     $redirect_to = str_replace( $site_urls, '', $location );
                     // The site's own URL without a trailing slash, as
-                    // home_url() gives
-                    if ( $redirect_to === '' && $location !== '' ) {
-                        $redirect_to = '/';
+                    // home_url() gives, maybe with a query or fragment
+                    if ( $location !== '' && preg_match( '/^([?#]|$)/', $redirect_to ) ) {
+                        $redirect_to = '/' . $redirect_to;
                     }
                     $path_info = new PathInfo(
                         $detected->path,

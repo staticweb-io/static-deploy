@@ -9,7 +9,8 @@
   home URL, such as when siteurl uses https and home uses http.
 - Fix redirects to the site's URL without a trailing slash, such as
   Yoast SEO's redirect of disabled author archives, not being deployed.
-  They failed with "Failed to hash file" and are now redirects to `/`.
+  They failed with "Failed to hash file" and are now redirects to `/`,
+  keeping any query string or fragment, such as `/?page=2`.
 - Fix "Attempt to read property "query_var" on null" warnings while
   detecting posts whose post type is no longer registered, such as
   Jetpack's `jp_sitemap` after removing Jetpack.
