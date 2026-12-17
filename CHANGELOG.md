@@ -11,6 +11,32 @@
   from the crawled and processed sites.
 - Add backup plugin directories, database dumps, backup archives,
   `.log` files, and `.env` files to the default Paths to Ignore.
+  If you want to update Paths to Ignore for an existing site,
+  add these patterns:
+  ```
+  **-db.gz
+  **.bak2
+  **.daf
+  **.jpa
+  **.log
+  **.sql.bz2
+  **.sql.gz
+  **.wpress
+  .env
+  .env.*
+  /wp-content/ai1wm-backups
+  /wp-content/backup-migration
+  /wp-content/backups-dup-lite
+  /wp-content/backups-dup-pro
+  /wp-content/updraft
+  /wp-content/uploads/backup-guard
+  /wp-content/uploads/backupbuddy_backups
+  /wp-content/uploads/db-backup
+  /wp-content/uploads/wp-migrate-db
+  /wp-content/uploads/wp-staging
+  /wp-content/wpvividbackups
+  /wp-snapshots
+  ```
 - Fix posts saved outside of wp-admin not queueing jobs. This includes
   saves through the REST API, such as from Divi and the block editor,
   and scheduled posts published by WP-Cron.
