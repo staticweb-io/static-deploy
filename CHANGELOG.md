@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 9.11.0 (2026-12-17)
+
 - Add a "Delete Stale Objects" option to the S3 add-on. After a full
   deployment or Direct Deploy, it deletes objects under the path prefix
   that aren't part of the site. It defaults to "off". It runs at most

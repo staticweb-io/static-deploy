@@ -3,7 +3,7 @@ Contributors: staticwebio
 Tags: performance, s3, security, speed, static site generator
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 9.10.0
+Stable tag: 9.11.0
 Requires PHP: 8.2
 License: Unlicense
 License URI: https://github.com/staticweb-io/static-deploy/blob/develop/LICENSE
@@ -34,6 +34,14 @@ This dramatically reduces the attack surface of your website and makes expensive
 
 Full changelog available at https://github.com/staticweb-io/static-deploy/blob/develop/CHANGELOG.md
 
+= 9.11.0 =
+Add a "Delete Stale Objects" option to the S3 add-on.
+Ignore backups, database dumps, logs, and .env files by default in new installs.
+Fix paths matching Paths to Ignore still being crawled and deployed if they were detected before the pattern was added.
+Fix files that no longer exist or return a 404 not being deleted from the crawled and processed sites.
+Fix posts saved outside of wp-admin, such as from the block editor, page builders, or WP-Cron, not queueing jobs.
+Fix several issues with processing jobs through WP-Cron.
+
 = 9.10.0 =
 Add more columns to the crawled files page.
 Show the number of paths crawled so far for running jobs on the jobs page.
@@ -45,20 +53,13 @@ Fix several cases of jobs failing, blocking other jobs, or waiting too long in t
 = 9.9.4 =
 Fix crawled redirects getting filenames assigned.
 
-= 9.9.3 =
-Fix multiline options in admin did not save properly.
-Fix an issue where the crawler could pass along a directory path
-instead of passing the index.html filename for a crawled page.
-
 == Upgrade Notice ==
+
+= 9.11.0 =
+Existing sites keep their Paths to Ignore. To stop deploying backups, database dumps, logs, and .env files, add the new default patterns listed in the changelog. Also fixes posts saved from the block editor, page builders, or WP-Cron not queueing jobs, and WP-Cron not processing them.
 
 = 9.10.0 =
 S3 deploys now respect the concurrency option (default 4 files at once). It was always 1 before, so lower it if your storage provider limits requests. Also fixes jobs getting stuck in the queue and failed CloudFront invalidations.
 
 = 9.9.4 =
 Fix crawled redirects getting filenames assigned.
-
-= 9.9.3 =
-Fix multiline options in admin did not save properly.
-Fix an issue where the crawler could pass along a directory path
-instead of passing the index.html filename for a crawled page.
