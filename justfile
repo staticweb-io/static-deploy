@@ -107,16 +107,18 @@ svn-update:
 test: _test-integration
 
 # Run AWS tests against a live dev server
+[positional-arguments]
 _test-aws *ARGS:
-    WORDPRESS_DIR="$(realpath {{ wordpress_dir }})" php ./vendor/bin/phpunit --testsuite AWS {{ ARGS }}
+    WORDPRESS_DIR="$(realpath {{ wordpress_dir }})" php ./vendor/bin/phpunit --testsuite AWS "$@"
 
 # Run integration tests in a sandbox
 _test-integration:
     nix flake check ./dev
 
 # Run integration tests against a live dev server
+[positional-arguments]
 _test-integration-live *ARGS:
-    WORDPRESS_DIR="$(realpath {{ wordpress_dir }})" php ./vendor/bin/phpunit --testsuite Integration {{ ARGS }}
+    WORDPRESS_DIR="$(realpath {{ wordpress_dir }})" php ./vendor/bin/phpunit --testsuite Integration "$@"
 
 # Run tests against a live dev server
 test-live: _test-integration-live _test-aws
