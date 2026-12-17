@@ -95,6 +95,8 @@ _svn-release-version VERSION:
 _svn-sync-trunk SRC VERSION:
     rsync -avc --no-times --delete --chmod=F664,D775 --owner "{{ SRC }}"/* "{{ svn_dir }}"/trunk/
     svn add --force "{{ svn_dir }}"/trunk/*
+    # Remove files that rsync deleted, or they stay in trunk
+    svn status "{{ svn_dir }}"/trunk | grep '^!' | cut -c9- | xargs -r -d '\n' svn rm --
     svn ci "{{ svn_dir }}"/trunk --username "{{ svn_user }}" -m "version {{ VERSION }}"
 
 # Update subversion repo from WordPress.org
