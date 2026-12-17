@@ -136,6 +136,23 @@ class SiteInfo {
         return $url;
     }
 
+    /**
+     * Get the path of a URL via name, relative to the home URL's path,
+     * starting and ending with a /. Ignores the scheme and host, which
+     * can differ from the home URL's, such as when siteurl uses https
+     * and home uses http.
+     *
+     * @throws StaticDeployException
+     */
+    public static function getUrlPath( string $name ): string {
+        $path = (string) wp_parse_url( self::getUrl( $name ), PHP_URL_PATH );
+        $home_path = (string) wp_parse_url( self::getUrl( 'home' ), PHP_URL_PATH );
+        if ( $home_path !== '' && str_starts_with( $path, $home_path ) ) {
+            $path = substr( $path, strlen( $home_path ) );
+        }
+        return '/' . ltrim( trailingslashit( $path ), '/' );
+    }
+
     // TODO Use WP_Http 'curl_enabled' => $this->hasCurlSupport(),
     // didn't see the method vailable in WP_Http
     public static function hasCURLSupport(): bool {

@@ -17,7 +17,7 @@ class DetectPluginAssets {
         }
 
         $plugins_path = SiteInfo::getPath( 'plugins' );
-        $plugins_url = SiteInfo::getUrl( 'plugins' );
+        $plugins_url_path = SiteInfo::getUrlPath( 'plugins' );
 
         if ( is_dir( $plugins_path ) ) {
             $iterator = $filtering->crawlableFiles( $plugins_path );
@@ -62,26 +62,10 @@ class DetectPluginAssets {
                 // Standardise all paths to use / (Windows support)
                 $filename = str_replace( '\\', '/', $filename );
 
-                $detected_filename =
-                    str_replace(
-                        $plugins_path,
-                        $plugins_url,
-                        $filename
-                    );
-
-                $detected_filename =
-                    str_replace(
-                        get_home_url(),
-                        '',
-                        $detected_filename
-                    );
-
-                if ( is_string( $detected_filename ) ) {
-                    yield new PathInfo(
-                        $detected_filename,
-                        filename: $filename,
-                    );
-                }
+                yield new PathInfo(
+                    str_replace( $plugins_path, $plugins_url_path, $filename ),
+                    filename: $filename,
+                );
             }
         }
     }

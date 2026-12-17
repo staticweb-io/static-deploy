@@ -18,8 +18,7 @@ class DetectWPIncludesAssets {
         }
 
         $includes_path = SiteInfo::getPath( 'includes' );
-        $includes_url = SiteInfo::getUrl( 'includes' );
-        $home_url = SiteInfo::getUrl( 'home' );
+        $includes_url_path = SiteInfo::getUrlPath( 'includes' );
 
         if ( is_dir( $includes_path ) ) {
             $iterator = $filtering->crawlableFiles( $includes_path );
@@ -28,26 +27,8 @@ class DetectWPIncludesAssets {
                 // Standardise all paths to use / (Windows support)
                 $filename = str_replace( '\\', '/', $filename );
 
-                $detected_filename =
-                    str_replace(
-                        $includes_path,
-                        $includes_url,
-                        $filename
-                    );
-
-                $detected_filename =
-                    str_replace(
-                        $home_url,
-                        '',
-                        $detected_filename
-                    );
-
-                if ( ! is_string( $detected_filename ) ) {
-                    continue;
-                }
-
                 yield new PathInfo(
-                    '/' . $detected_filename,
+                    str_replace( $includes_path, $includes_url_path, $filename ),
                     filename: $filename,
                 );
             }

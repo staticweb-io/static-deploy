@@ -4,6 +4,9 @@
   S3 objects without deploying. It runs regardless of the cooldown setting. You can specify a `--mode`
   option to override the value of the Delete Stale Objects option.
 - Fix crash when an S3 upload fails. The errors are logged instead.
+- Fix detection crashing with "Not an absolute path reference" when the
+  plugins or wp-includes URL has a different scheme or host than the
+  home URL, such as when siteurl uses https and home uses http.
 
 ## 9.11.0 (2026-12-17)
 
