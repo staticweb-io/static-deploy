@@ -49,4 +49,26 @@ final class S3DeployTest extends TestCase {
         $this->pluginCli( [ 'addons', 'enable', 'static-deploy-addon-s3' ] );
         $this->pluginCli( [ 'direct-deploy' ] );
     }
+
+    /**
+     * Failed uploads are logged instead of crashing the deployment.
+     */
+    public function testDeployWithoutCredentialsLogsErrors(): void {
+        $this->setUpBucket();
+        $this->setUpCommonOptions();
+        $this->setOptionValue( 's3_awsAccessKeyId', '' );
+        $this->setOptionValue( 's3_awsProfile', 'static-deploy-missing-profile' );
+        $this->pluginCli( [ 'addons', 'enable', 'static-deploy-addon-s3' ] );
+
+        try {
+            $output = $this->pluginCli( [ 'full-workflow' ] )['output'];
+        } finally {
+            $this->setOptionValue( 's3_awsAccessKeyId', 'test' );
+            $this->setOptionValue( 's3_awsProfile', '' );
+        }
+
+        $this->assertNotEmpty(
+            preg_grep( '/Error uploading file .*: Cannot read credentials/', $output )
+        );
+    }
 }

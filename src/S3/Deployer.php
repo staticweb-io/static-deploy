@@ -269,9 +269,13 @@ class Deployer {
                 },
                 // phpcs:disable Generic.CodeAnalysis.UnusedFunctionParameter
                 'rejected' =>
-                function ( string $reason, $iter_key, $promise ) use ( &$items_by_iter_key ): void {
+                function ( mixed $reason, $iter_key, $promise ) use ( &$items_by_iter_key ): void {
                     $item = $items_by_iter_key[ $iter_key ];
-                    WsLog::e( 'Error uploading file ' . $item['cache_key'] . ': ' . $reason );
+                    // The reason is usually an exception, such as for missing credentials
+                    $message = $reason instanceof \Throwable
+                        ? $reason->getMessage()
+                        : wp_json_encode( $reason );
+                    WsLog::e( 'Error uploading file ' . $item['cache_key'] . ': ' . $message );
                     unset( $items_by_iter_key[ $iter_key ] );
                     $this->deploy_error_ct++;
                 },
