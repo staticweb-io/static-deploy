@@ -50,7 +50,7 @@
           pname = "${name}-composer-deps-dev";
           version = "1.0.0";
           src = composerSrc;
-          vendorHash = "sha256-Kmivz3VRVmpSH0SuoC+z+vjShu4/c6yWcDlq2ky1JnA=";
+          vendorHash = "sha256-44Em1Q5yGr1ipaebQO1dZevcCZ+aQWAkPAe5zDkbh/4=";
         });
         # Plugin source, without tests. Tests are not shipped in the built
         # plugin, so keeping them out of this derivation stops test-only edits
