@@ -162,7 +162,10 @@ class Deployer {
                     if ( $redirect_to ) {
                         $cmd_data['WebsiteRedirectLocation'] = $redirect_to;
                     } elseif ( ! $path_info->getContentHash() ) {
-                        WsLog::l( 'Failed to hash file ' . $filename );
+                        WsLog::l(
+                            'Failed to hash file for path "' . $path_info->path . '"'
+                            . ( $filename ? ': ' . $filename : '' )
+                        );
                         continue;
                     } else {
                         $file_hash = hex2bin( (string) $path_info->getContentHash() );
